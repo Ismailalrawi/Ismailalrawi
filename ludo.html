@@ -5,12 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ludo Game - 2D</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
@@ -18,885 +13,650 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 15px;
         }
-
-        h1 {
-            color: #fff;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            margin-bottom: 20px;
-            font-size: 2.5rem;
-        }
-
-        .game-container {
+        h1 { color: #fff; margin-bottom: 10px; font-size: 1.8rem; }
+        .game-wrapper {
             display: flex;
-            gap: 30px;
-            align-items: flex-start;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
         }
-
-        .ludo-board {
-            width: 500px;
-            height: 500px;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        .board-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            aspect-ratio: 1;
+        }
+        .board {
+            width: 100%;
+            height: 100%;
             display: grid;
             grid-template-columns: repeat(15, 1fr);
             grid-template-rows: repeat(15, 1fr);
+            border: 3px solid #333;
+            border-radius: 8px;
             overflow: hidden;
-            border: 4px solid #333;
+            background: #f5f5f5;
         }
-
         .cell {
-            border: 1px solid #ccc;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border: 0.5px solid #ddd;
             position: relative;
-            font-size: 8px;
-        }
-
-        .home-center {
-            grid-column: 7 / 10;
-            grid-row: 7 / 10;
-            background: #333;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-        }
-
-        .home-area {
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            font-size: 14px;
         }
-
-        .red-home { background: #e74c3c; color: white; }
-        .green-home { background: #27ae60; color: white; }
-        .yellow-home { background: #f1c40f; color: #333; }
-        .blue-home { background: #3498db; color: white; }
-
-        .safe-cell {
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="%23ffd700"/></svg>') center/50% no-repeat;
+        /* Home bases */
+        .red-base { background: #e74c3c; }
+        .green-base { background: #27ae60; }
+        .yellow-base { background: #f39c12; }
+        .blue-base { background: #3498db; }
+        .red-base-inner { background: #fff; border: 2px solid #c0392b; border-radius: 4px; }
+        .green-base-inner { background: #fff; border: 2px solid #1e8449; border-radius: 4px; }
+        .yellow-base-inner { background: #fff; border: 2px solid #d68910; border-radius: 4px; }
+        .blue-base-inner { background: #fff; border: 2px solid #2471a3; border-radius: 4px; }
+        /* Path colors */
+        .path-cell { background: #fff; }
+        .red-path { background: #fadbd8; }
+        .green-path { background: #d5f4e6; }
+        .yellow-path { background: #fef9e7; }
+        .blue-path { background: #d6eaf8; }
+        .red-start { background: #e74c3c; }
+        .green-start { background: #27ae60; }
+        .yellow-start { background: #f39c12; }
+        .blue-start { background: #3498db; }
+        .safe-star::after {
+            content: "★";
+            font-size: 10px;
+            color: #888;
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
         }
-
-        .red-home-path {
-            background: #fadbd8;
-        }
-        .green-home-path {
-            background: #d5f4e6;
-        }
-        .yellow-home-path {
-            background: #fef9e7;
-        }
-        .blue-home-path {
-            background: #d6eaf8;
-        }
-
-        .path-red { background: #e74c3c; }
-        .path-green { background: #27ae60; }
-        .path-yellow { background: #f1c40f; }
-        .path-blue { background: #3498db; }
-
+        /* Center home */
+        .center-cell { background: #fff; border: none; }
+        .center-red { background: #e74c3c; }
+        .center-green { background: #27ae60; }
+        .center-yellow { background: #f39c12; }
+        .center-blue { background: #3498db; }
+        .center-white { background: #fff; border: 1px solid #ddd; }
+        /* Tokens */
         .token {
-            width: 80%;
-            height: 80%;
+            width: 70%;
+            height: 70%;
             border-radius: 50%;
             position: absolute;
-            transition: all 0.3s ease;
-            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
             cursor: pointer;
             z-index: 10;
-        }
-
-        .token.red { 
-            background: radial-gradient(circle at 30% 30%, #ff6b6b, #e74c3c);
-            border: 2px solid #c0392b;
-        }
-        .token.green { 
-            background: radial-gradient(circle at 30% 30%, #58d68d, #27ae60);
-            border: 2px solid #1e8449;
-        }
-        .token.yellow { 
-            background: radial-gradient(circle at 30% 30%, #f7dc6f, #f1c40f);
-            border: 2px solid #d4ac0d;
-        }
-        .token.blue { 
-            background: radial-gradient(circle at 30% 30%, #5dade2, #3498db);
-            border: 2px solid #2471a3;
-        }
-
-        .token:hover {
-            transform: scale(1.15);
-        }
-
-        .token.selected {
-            box-shadow: 0 0 0 3px #fff, 0 0 15px #fff;
-            animation: pulse 0.5s infinite alternate;
-        }
-
-        @keyframes pulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.1); }
-        }
-
-        .controls {
-            background: #fff;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-            min-width: 200px;
-        }
-
-        .player-info {
-            margin-bottom: 15px;
-            padding: 10px;
-            border-radius: 5px;
-            font-weight: bold;
-        }
-
-        .player-info.red { background: #fadbd8; color: #c0392b; }
-        .player-info.green { background: #d5f4e6; color: #1e8449; }
-        .player-info.yellow { background: #fef9e7; color: #9a7d0a; }
-        .player-info.blue { background: #d6eaf8; color: #2471a3; }
-
-        .player-info.active {
-            border: 3px solid;
-            animation: glow 1s infinite alternate;
-        }
-
-        @keyframes glow {
-            from { box-shadow: 0 0 5px; }
-            to { box-shadow: 0 0 15px; }
-        }
-
-        .player-info.active.red { border-color: #e74c3c; }
-        .player-info.active.green { border-color: #27ae60; }
-        .player-info.active.yellow { border-color: #f1c40f; }
-        .player-info.active.blue { border-color: #3498db; }
-
-        .dice-section {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        .dice {
-            width: 80px;
-            height: 80px;
-            background: white;
-            border: 3px solid #333;
-            border-radius: 10px;
+            transition: transform 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 40px;
-            margin: 10px auto;
-            cursor: pointer;
-            transition: transform 0.3s;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-size: 7px;
+            font-weight: bold;
+            color: #fff;
         }
-
-        .dice:hover {
-            transform: scale(1.05);
+        .token:hover { transform: scale(1.2); z-index: 20; }
+        .token.movable { animation: bounce 0.5s infinite alternate; box-shadow: 0 0 8px 2px gold; }
+        @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.15); } }
+        .token-red { background: radial-gradient(circle at 35% 35%, #ff6b6b, #c0392b); border: 2px solid #922b21; }
+        .token-green { background: radial-gradient(circle at 35% 35%, #58d68d, #1e8449); border: 2px solid #145a32; }
+        .token-yellow { background: radial-gradient(circle at 35% 35%, #f7dc6f, #d68910); border: 2px solid #9a7d0a; }
+        .token-blue { background: radial-gradient(circle at 35% 35%, #5dade2, #2471a3); border: 2px solid #1a5276; }
+        /* Controls */
+        .controls {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
         }
-
-        .dice.rolling {
-            animation: roll 0.5s linear infinite;
+        .turn-box {
+            width: 100%;
+            text-align: center;
+            padding: 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.1rem;
         }
-
-        @keyframes roll {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        .turn-red { background: #fadbd8; color: #c0392b; }
+        .turn-green { background: #d5f4e6; color: #1e8449; }
+        .turn-yellow { background: #fef9e7; color: #9a7d0a; }
+        .turn-blue { background: #d6eaf8; color: #2471a3; }
+        .dice-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-
-        .dice-value {
+        .dice {
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border: 3px solid #333;
+            border-radius: 8px;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 2px;
-            width: 50px;
-            height: 50px;
+            grid-template-rows: repeat(3, 1fr);
+            padding: 8px;
+            gap: 3px;
         }
-
-        .dot {
-            background: #333;
+        .dice.rolling { animation: shake 0.1s infinite; }
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+            75% { transform: rotate(3deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .die-dot {
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
-            width: 10px;
-            height: 10px;
-        }
-
-        .dot.active {
-            background: #333;
-        }
-
-        .dot.inactive {
             background: transparent;
         }
-
-        .message {
-            text-align: center;
-            margin-top: 15px;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 5px;
-            font-weight: bold;
-            min-height: 40px;
-        }
-
-        .turn-indicator {
-            text-align: center;
-            padding: 10px;
-            background: #333;
-            color: white;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            font-weight: bold;
-        }
-
+        .die-dot.show { background: #333; }
         .btn {
-            padding: 12px 24px;
-            font-size: 16px;
+            padding: 10px 20px;
+            font-size: 14px;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            transition: all 0.3s;
-            margin-top: 10px;
+            font-weight: bold;
+        }
+        .btn-roll { background: #6c5ce7; color: #fff; }
+        .btn-roll:hover { background: #5a4bd1; }
+        .btn-roll:disabled { background: #bbb; cursor: not-allowed; }
+        .btn-reset { background: #fd79a8; color: #fff; }
+        .btn-reset:hover { background: #e84393; }
+        .message {
             width: 100%;
-        }
-
-        .btn-roll {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .btn-roll:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-roll:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-reset {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-        }
-
-        .btn-reset:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
-        }
-
-        .winner-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .winner-overlay.show {
-            display: flex;
-        }
-
-        .winner-box {
-            background: white;
-            padding: 40px;
-            border-radius: 20px;
             text-align: center;
-            animation: popIn 0.5s ease;
+            font-size: 13px;
+            color: #555;
+            min-height: 20px;
         }
-
-        @keyframes popIn {
-            from { transform: scale(0); }
-            to { transform: scale(1); }
+        .scores {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
         }
-
-        .winner-box h2 {
-            font-size: 3rem;
-            margin-bottom: 20px;
+        .score-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #fff;
         }
-
-        .winner-box.red h2 { color: #e74c3c; }
-        .winner-box.green h2 { color: #27ae60; }
-        .winner-box.yellow h2 { color: #f1c40f; }
-        .winner-box.blue h2 { color: #3498db; }
-
-        @media (max-width: 800px) {
-            .game-container {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .ludo-board {
-                width: 350px;
-                height: 350px;
-            }
-            
-            .controls {
-                width: 350px;
-            }
-        }
+        .score-red { background: #e74c3c; }
+        .score-green { background: #27ae60; }
+        .score-yellow { background: #f39c12; }
+        .score-blue { background: #3498db; }
+        /* Winner overlay */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 100; }
+        .overlay.show { display: flex; }
+        .winner-card { background: #fff; padding: 30px; border-radius: 15px; text-align: center; }
+        .winner-card h2 { font-size: 2rem; margin-bottom: 15px; }
     </style>
 </head>
 <body>
-    <h1>🎲 Ludo Game</h1>
-    
-    <div class="game-container">
-        <div class="ludo-board" id="board"></div>
-        
-        <div class="controls">
-            <div class="turn-indicator" id="turnIndicator">Red's Turn</div>
-            
-            <div class="player-info red active" id="playerRed">Red Player</div>
-            <div class="player-info green" id="playerGreen">Green Player</div>
-            <div class="player-info yellow" id="playerYellow">Yellow Player</div>
-            <div class="player-info blue" id="playerBlue">Blue Player</div>
-            
-            <div class="dice-section">
-                <div class="dice" id="dice" onclick="rollDice()">
-                    <div class="dice-value" id="diceValue">
-                        <div></div><div></div><div></div>
-                        <div></div><div></div><div></div>
-                        <div></div><div></div><div></div>
-                    </div>
-                </div>
-                <button class="btn btn-roll" id="rollBtn" onclick="rollDice()">Roll Dice</button>
-                <button class="btn btn-reset" onclick="resetGame()">New Game</button>
+<h1>🎲 Ludo Game</h1>
+<div class="game-wrapper">
+    <div class="board-container">
+        <div class="board" id="board"></div>
+    </div>
+    <div class="controls">
+        <div class="turn-box turn-red" id="turnBox">🔴 Red's Turn</div>
+        <div class="scores" id="scores">
+            <span class="score-badge score-red" id="scoreRed">Red: 0/4</span>
+            <span class="score-badge score-green" id="scoreGreen">Green: 0/4</span>
+            <span class="score-badge score-yellow" id="scoreYellow">Yellow: 0/4</span>
+            <span class="score-badge score-blue" id="scoreBlue">Blue: 0/4</span>
+        </div>
+        <div class="dice-box">
+            <div class="dice" id="dice">
+                <div class="die-dot"></div><div class="die-dot"></div><div class="die-dot"></div>
+                <div class="die-dot"></div><div class="die-dot"></div><div class="die-dot"></div>
+                <div class="die-dot"></div><div class="die-dot"></div><div class="die-dot"></div>
             </div>
-            
-            <div class="message" id="message">Click Roll Dice to start!</div>
+            <button class="btn btn-roll" id="btnRoll" onclick="rollDice()">🎲 Roll</button>
+            <button class="btn btn-reset" onclick="resetGame()">🔄 New</button>
         </div>
+        <div class="message" id="message">Roll the dice to start!</div>
     </div>
-
-    <div class="winner-overlay" id="winnerOverlay">
-        <div class="winner-box" id="winnerBox">
-            <h2 id="winnerText">🎉 Red Wins!</h2>
-            <button class="btn btn-reset" onclick="resetGame()">Play Again</button>
-        </div>
+</div>
+<div class="overlay" id="overlay">
+    <div class="winner-card" id="winnerCard">
+        <h2 id="winnerText">🎉 Winner!</h2>
+        <button class="btn btn-roll" onclick="resetGame()">Play Again</button>
     </div>
+</div>
+<script>
+// ===== LUDO GAME ENGINE =====
+const PLAYERS = ['red', 'green', 'yellow', 'blue'];
+const PLAYER_SYMBOLS = { red: '🔴', green: '🟢', yellow: '🟡', blue: '🔵' };
 
-    <script>
-        // Game Constants
-        const PLAYERS = ['red', 'green', 'yellow', 'blue'];
-        const COLORS = {
-            red: '#e74c3c',
-            green: '#27ae60',
-            yellow: '#f1c40f',
-            blue: '#3498db'
-        };
+// Board layout: 15x15 grid
+// Each cell is identified by [row, col] (0-indexed)
+// Main path: 52 cells going clockwise
+// Each player has: start position, home column (6 cells leading to center)
 
-        // Path definitions for each player (0-51 is the main path)
-        const RED_PATH = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51];
-        
-        // Starting positions on main path for each color
-        const START_POSITIONS = {
-            red: 0,
-            green: 13,
-            yellow: 26,
-            blue: 39
-        };
+// Main path coordinates (52 cells, clockwise starting from red's entry)
+const MAIN_PATH = [
+    [6,1],[6,2],[6,3],[6,4],[6,5],  // 0-4: top-left horizontal (going right)
+    [5,6],[4,6],[3,6],[2,6],[1,6],[0,6], // 5-10: left column going up
+    [0,7],[0,8], // 11-12: top edge
+    [1,8],[2,8],[3,8],[4,8],[5,8], // 13-17: right column going down
+    [6,9],[6,10],[6,11],[6,12],[6,13],[6,14], // 18-23: top-right horizontal
+    [7,14],[8,14], // 24-25: right edge
+    [8,13],[8,12],[8,11],[8,10],[8,9], // 26-30: bottom going left
+    [9,8],[10,8],[11,8],[12,8],[13,8],[14,8], // 31-36: right column going down
+    [14,7],[14,6], // 37-38: bottom edge
+    [13,6],[12,6],[11,6],[10,6],[9,6], // 39-43: left column going up
+    [8,5],[8,4],[8,3],[8,2],[8,1],[8,0], // 44-49: bottom-left horizontal
+    [7,0],[6,0] // 50-51: left edge
+];
 
-        // Home run paths (from main path to center)
-        const HOME_PATHS = {
-            red: [51, 52, 53, 54, 55, 56],
-            green: [12, 57, 58, 59, 60, 61],
-            yellow: [25, 62, 63, 64, 65, 66],
-            blue: [38, 67, 68, 69, 70, 71]
-        };
+// Home paths (6 cells each, leading to center)
+const HOME_PATHS = {
+    red:    [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+    green:  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+    yellow: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+    blue:   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+};
 
-        // Starting base positions for tokens
-        const BASE_POSITIONS = {
-            red: ['base-0', 'base-1', 'base-2', 'base-3'],
-            green: ['base-4', 'base-5', 'base-6', 'base-7'],
-            yellow: ['base-8', 'base-9', 'base-10', 'base-11'],
-            blue: ['base-12', 'base-13', 'base-14', 'base-15']
-        };
+// Start positions on main path for each player
+const START_POS = { red: 0, green: 13, yellow: 26, blue: 39 };
+// Entry to home path: the cell BEFORE entering home column
+const HOME_ENTRY = { red: 51, green: 12, yellow: 25, blue: 38 };
 
-        // Game State
-        let gameState = {
-            currentPlayer: 0,
-            diceValue: 0,
-            canRoll: true,
-            selectedToken: null,
-            tokens: {}
-        };
+// Base positions (where tokens sit before entering the game)
+const BASE_POS = {
+    red:    [[2,2],[2,4],[4,2],[4,4]],
+    green:  [[2,10],[2,12],[4,10],[4,12]],
+    yellow: [[10,10],[10,12],[12,10],[12,12]],
+    blue:   [[10,2],[10,4],[12,2],[12,4]]
+};
 
-        // Initialize tokens for all players
-        function initializeTokens() {
-            PLAYERS.forEach(color => {
-                gameState.tokens[color] = [0, 0, 0, 0]; // 0 = in base, 1-56 = position on path, -1 = finished
-            });
+// Safe positions on main path (star cells)
+const SAFE_POSITIONS = [0, 8, 13, 21, 26, 34, 39, 47];
+
+// Game state
+let state = {
+    currentPlayer: 0,
+    diceValue: 0,
+    rolled: false,
+    tokens: {}, // tokens[color][i] = { pos: -1 (base), 0-51 (main), 52-57 (home path), 58 (finished) }
+    movableTokens: []
+};
+
+function initState() {
+    state.currentPlayer = 0;
+    state.diceValue = 0;
+    state.rolled = false;
+    state.movableTokens = [];
+    state.tokens = {};
+    PLAYERS.forEach(p => {
+        state.tokens[p] = [{pos:-1},{pos:-1},{pos:-1},{pos:-1}];
+    });
+}
+
+// ===== BOARD RENDERING =====
+function buildBoard() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell ' + getCellClass(r, c);
+            cell.id = `cell-${r}-${c}`;
+            board.appendChild(cell);
         }
+    }
+}
 
-        // Cell mapping for main path (52 cells in a loop)
-        const MAIN_PATH = [
-            // Red starting from top-left going clockwise
-            6, 7, 8, 9, 10, 11, 12, 17, 22, 27, 32, 37, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 56, 51, 46, 41, 36, 31, 26, 21, 16, 11, 6, 1,
-            // Adjusted mapping for grid positions
-        ];
+function getCellClass(r, c) {
+    // Red base (top-left 6x6)
+    if (r < 6 && c < 6) {
+        if (r >= 1 && r <= 4 && c >= 1 && c <= 4) {
+            if ((r===2||r===4) && (c===2||c===4)) return 'red-base-inner';
+            return 'red-base-inner';
+        }
+        return 'red-base';
+    }
+    // Green base (top-right 6x6)
+    if (r < 6 && c > 8) {
+        if (r >= 1 && r <= 4 && c >= 10 && c <= 13) {
+            if ((r===2||r===4) && (c===10||c===12)) return 'green-base-inner';
+            return 'green-base-inner';
+        }
+        return 'green-base';
+    }
+    // Yellow base (bottom-right 6x6)
+    if (r > 8 && c > 8) {
+        if (r >= 10 && r <= 13 && c >= 10 && c <= 13) {
+            if ((r===10||r===12) && (c===10||c===12)) return 'yellow-base-inner';
+            return 'yellow-base-inner';
+        }
+        return 'yellow-base';
+    }
+    // Blue base (bottom-left 6x6)
+    if (r > 8 && c < 6) {
+        if (r >= 10 && r <= 13 && c >= 1 && c <= 4) {
+            if ((r===10||r===12) && (c===2||c===4)) return 'blue-base-inner';
+            return 'blue-base-inner';
+        }
+        return 'blue-base';
+    }
+    // Center (7,7 to 7,7 is 3x3 from row 6-8, col 6-8... actually center is row 6-8, col 6-8)
+    // Center home triangle area
+    if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
+        if (r === 7 && c === 7) return 'center-white';
+        if (r === 6 && c === 7) return 'center-green';
+        if (r === 8 && c === 7) return 'center-blue';
+        if (r === 7 && c === 6) return 'center-red';
+        if (r === 7 && c === 8) return 'center-yellow';
+        if (r === 6 && c === 6) return 'center-red';
+        if (r === 6 && c === 8) return 'center-green';
+        if (r === 8 && c === 6) return 'center-blue';
+        if (r === 8 && c === 8) return 'center-yellow';
+        return 'center-white';
+    }
+    // Home paths
+    for (let i = 0; i < 6; i++) {
+        if (HOME_PATHS.red[i][0]===r && HOME_PATHS.red[i][1]===c) return 'red-path';
+        if (HOME_PATHS.green[i][0]===r && HOME_PATHS.green[i][1]===c) return 'green-path';
+        if (HOME_PATHS.yellow[i][0]===r && HOME_PATHS.yellow[i][1]===c) return 'yellow-path';
+        if (HOME_PATHS.blue[i][0]===r && HOME_PATHS.blue[i][1]===c) return 'blue-path';
+    }
+    // Main path
+    for (let i = 0; i < 52; i++) {
+        if (MAIN_PATH[i][0]===r && MAIN_PATH[i][1]===c) {
+            // Check if it's a start cell
+            if (i === START_POS.red) return 'path-cell red-start safe-star';
+            if (i === START_POS.green) return 'path-cell green-start safe-star';
+            if (i === START_POS.yellow) return 'path-cell yellow-start safe-star';
+            if (i === START_POS.blue) return 'path-cell blue-start safe-star';
+            if (SAFE_POSITIONS.includes(i)) return 'path-cell safe-star';
+            return 'path-cell';
+        }
+    }
+    return '';
+}
 
-        // Correct grid positions for the main path (52 cells)
-        const PATH_CELLS = [
-            [7,1],[7,2],[7,3],[7,4],[7,5],[7,6],
-            [8,7],[9,7],[10,7],[11,7],[12,7],[13,7],[14,7],
-            [7,8],[7,9],[7,10],[7,11],[7,12],[7,13],[7,14],
-            [6,7],[5,7],[4,7],[3,7],[2,7],[1,7],[0,7],
-            [1,6],[1,5],[1,4],[1,3],[1,2],[1,1],[1,0],
-            [2,1],[3,1],[4,1],[5,1],[6,1]
-        ];
+// ===== TOKEN RENDERING =====
+function renderTokens() {
+    // Remove old tokens
+    document.querySelectorAll('.token').forEach(t => t.remove());
 
-        // Home stretch paths to center
-        const HOME_STRETCH = {
-            red: [[7,13],[8,13],[9,13],[10,13],[11,13],[12,13]],
-            green: [[1,7],[1,8],[1,9],[1,10],[1,11],[1,12]],
-            yellow: [[13,7],[13,8],[13,9],[13,10],[13,11],[13,12]],
-            blue: [[7,1],[8,1],[9,1],[10,1],[11,1],[12,1]]
-        };
+    PLAYERS.forEach(color => {
+        state.tokens[color].forEach((tok, i) => {
+            const el = document.createElement('div');
+            el.className = `token token-${color}`;
+            el.id = `tok-${color}-${i}`;
+            el.textContent = i + 1;
+            el.onclick = () => onTokenClick(color, i);
 
-        // Safe cells (stars)
-        const SAFE_CELLS = [0, 8, 13, 21, 26, 34, 39, 47];
+            // Determine position
+            const [r, c] = getTokenCoords(color, i);
+            const cell = document.getElementById(`cell-${r}-${c}`);
+            if (cell) cell.appendChild(el);
 
-        // Create the board
-        function createBoard() {
-            const board = document.getElementById('board');
-            board.innerHTML = '';
-
-            // Create 15x15 grid
-            for (let row = 0; row < 15; row++) {
-                for (let col = 0; col < 15; col++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'cell';
-                    cell.dataset.row = row;
-                    cell.dataset.col = col;
-
-                    // Determine cell type
-                    const cellType = getCellType(row, col);
-                    cell.dataset.type = cellType.type;
-                    
-                    if (cellType.color) {
-                        cell.classList.add(cellType.color);
-                    }
-
-                    // Home areas
-                    if (row < 6 && col < 6) {
-                        cell.classList.add('red-home-path');
-                    } else if (row < 6 && col > 8) {
-                        cell.classList.add('green-home-path');
-                    } else if (row > 8 && col < 6) {
-                        cell.classList.add('blue-home-path');
-                    } else if (row > 8 && col > 8) {
-                        cell.classList.add('yellow-home-path');
-                    }
-
-                    // Safe cells
-                    if (isSafeCell(row, col)) {
-                        cell.classList.add('safe-cell');
-                    }
-
-                    // Home bases
-                    if (row < 3 && col < 3) {
-                        cell.dataset.base = 'red';
-                    } else if (row < 3 && col > 11) {
-                        cell.dataset.base = 'green';
-                    } else if (row > 11 && col < 3) {
-                        cell.dataset.base = 'blue';
-                    } else if (row > 11 && col > 11) {
-                        cell.dataset.base = 'yellow';
-                    }
-
-                    board.appendChild(cell);
-                }
+            // Highlight movable
+            if (state.movableTokens.includes(i) && color === PLAYERS[state.currentPlayer]) {
+                el.classList.add('movable');
             }
+        });
+    });
+}
 
-            // Create center home areas
-            const centerDiv = document.createElement('div');
-            centerDiv.className = 'home-center';
-            centerDiv.style.gridRow = '7 / 10';
-            centerDiv.style.gridColumn = '7 / 10';
-            centerDiv.innerHTML = `
-                <div class="home-area red-home">RED</div>
-                <div class="home-area green-home">GREEN</div>
-                <div class="home-area blue-home">BLUE</div>
-                <div class="home-area yellow-home">YELLOW</div>
-            `;
-            board.appendChild(centerDiv);
+function getTokenCoords(color, i) {
+    const tok = state.tokens[color][i];
+    if (tok.pos === -1) {
+        // In base
+        return BASE_POS[color][i];
+    }
+    if (tok.pos >= 52 && tok.pos <= 57) {
+        // On home path
+        const idx = tok.pos - 52;
+        return HOME_PATHS[color][idx];
+    }
+    if (tok.pos === 58) {
+        // Finished - place in center
+        return [7, 7];
+    }
+    // On main path - adjust for player offset
+    const actualPos = (START_POS[color] + tok.pos) % 52;
+    return MAIN_PATH[actualPos];
+}
+
+// ===== DICE =====
+function rollDice() {
+    if (state.rolled) return;
+    state.rolled = true;
+    document.getElementById('btnRoll').disabled = true;
+    const dice = document.getElementById('dice');
+    dice.classList.add('rolling');
+
+    let count = 0;
+    const interval = setInterval(() => {
+        showDice(Math.floor(Math.random()*6)+1);
+        count++;
+        if (count > 12) {
+            clearInterval(interval);
+            dice.classList.remove('rolling');
+            const val = Math.floor(Math.random()*6)+1;
+            state.diceValue = val;
+            showDice(val);
+            afterRoll();
+        }
+    }, 60);
+}
+
+function showDice(val) {
+    const dots = document.querySelectorAll('.die-dot');
+    // Pattern: positions 0-8 in 3x3 grid (TL,TC,TR,ML,MC,MR,BL,BC,BR)
+    const patterns = {
+        1: [0,0,0,0,1,0,0,0,0],
+        2: [0,0,1,0,0,0,1,0,0],
+        3: [0,0,1,0,1,0,1,0,0],
+        4: [1,0,1,0,0,0,1,0,1],
+        5: [1,0,1,0,1,0,1,0,1],
+        6: [1,0,1,1,0,1,1,0,1]
+    };
+    dots.forEach((d, i) => {
+        d.classList.toggle('show', patterns[val][i] === 1);
+    });
+}
+
+function afterRoll() {
+    const color = PLAYERS[state.currentPlayer];
+    const val = state.diceValue;
+    const movable = [];
+
+    state.tokens[color].forEach((tok, i) => {
+        if (canMove(color, i, val)) movable.push(i);
+    });
+
+    state.movableTokens = movable;
+
+    if (movable.length === 0) {
+        setMessage(`${PLAYER_SYMBOLS[color]} No valid moves!`);
+        setTimeout(() => nextTurn(), 1000);
+    } else if (movable.length === 1) {
+        // Auto-move
+        moveToken(color, movable[0], val);
+    } else {
+        setMessage(`${PLAYER_SYMBOLS[color]} Rolled ${val} - tap a highlighted token!`);
+        renderTokens();
+    }
+}
+
+function canMove(color, i, val) {
+    const tok = state.tokens[color][i];
+    if (tok.pos === 58) return false; // finished
+
+    if (tok.pos === -1) {
+        // In base - need 6 to come out
+        return val === 6;
+    }
+
+    // On main path or home path
+    const newPos = tok.pos + val;
+
+    // Check if entering home path
+    const stepsToHome = 51; // after 51 steps on main path, enter home
+    if (tok.pos < 52 && newPos > 51) {
+        // Entering home path
+        const homeSteps = newPos - 52;
+        if (homeSteps > 5) return false; // overshoot
+        return true;
+    }
+    if (tok.pos >= 52) {
+        // Already on home path
+        if (newPos > 57) return false; // overshoot home
+        return true;
+    }
+    // Normal movement on main path
+    if (newPos >= 52) {
+        // Would enter home
+        const homeSteps = newPos - 52;
+        if (homeSteps > 5) return false;
+        return true;
+    }
+    return true;
+}
+
+function moveToken(color, i, val) {
+    const tok = state.tokens[color][i];
+    state.movableTokens = [];
+
+    if (tok.pos === -1) {
+        // Move out of base to position 0 (which is the start cell for this player)
+        tok.pos = 0;
+        setMessage(`${PLAYER_SYMBOLS[color]} Token ${i+1} enters the board!`);
+    } else {
+        const newPos = tok.pos + val;
+        if (newPos === 57) {
+            // Reached home center (finished one)
+            tok.pos = 58;
+            setMessage(`${PLAYER_SYMBOLS[color]} Token ${i+1} reached HOME! 🏠`);
+        } else if (newPos > 51 && tok.pos < 52) {
+            // Enter home path
+            tok.pos = newPos;
+            setMessage(`${PLAYER_SYMBOLS[color]} Token ${i+1} enters home stretch!`);
+        } else {
+            tok.pos = newPos;
+            setMessage(`${PLAYER_SYMBOLS[color]} Token ${i+1} moves to ${newPos}`);
         }
 
-        function getCellType(row, col) {
-            // Home areas
-            if (row < 6 && col < 6) return { type: 'home-red', color: 'path-red' };
-            if (row < 6 && col > 8) return { type: 'home-green', color: 'path-green' };
-            if (row > 8 && col < 6) return { type: 'home-blue', color: 'path-blue' };
-            if (row > 8 && col > 8) return { type: 'home-yellow', color: 'path-yellow' };
-
-            // Path coloring
-            if ((row === 7 || col === 7) && (row < 15 && col < 15)) {
-                const isRedPath = (row === 7 && col >= 1 && col <= 6) || (col === 7 && row >= 1 && row <= 6);
-                const isGreenPath = (col === 7 && row >= 8 && row <= 13) || (row === 7 && col >= 8 && col <= 13);
-                const isYellowPath = (row === 7 && col >= 8 && col <= 13) || (col === 7 && row >= 8 && row <= 13);
-                const isBluePath = (col === 7 && row >= 1 && row <= 6) || (row === 7 && col >= 1 && col <= 6);
-
-                if (row === 7 && col >= 1 && col <= 5) return { type: 'path', color: 'path-red' };
-                if (col === 7 && row >= 1 && row <= 5) return { type: 'path', color: 'path-blue' };
-                if (row === 7 && col >= 9 && col <= 13) return { type: 'path', color: 'path-green' };
-                if (col === 7 && row >= 9 && row <= 13) return { type: 'path', color: 'path-yellow' };
-                
-                // Main path
-                if (row === 7 || col === 7) return { type: 'path', color: '' };
-            }
-
-            return { type: 'empty' };
-        }
-
-        function isSafeCell(row, col) {
-            // Safe cells on the main path
-            return (row === 7 && col === 1) || // Red start
-                   (row === 7 && col === 8) || // Green start
-                   (row === 7 && col === 13) || // Yellow start
-                   (row === 1 && col === 7) || // Blue start
-                   (row === 8 && col === 7) ||
-                   (row === 13 && col === 7) ||
-                   (row === 6 && col === 7) ||
-                   (row === 7 && col === 6);
-        }
-
-        // Position mapping
-        function getPositionOnBoard(player, position) {
-            if (position === -1) return null; // Finished
-
-            const startPos = START_POSITIONS[player];
-            let adjustedPos = (position - startPos + 52) % 52;
-
-            // Check if in home stretch
-            if (position > 50) {
-                const homeIndex = position - 51;
-                if (HOME_STRETCH[player] && HOME_STRETCH[player][homeIndex]) {
-                    return { row: HOME_STRETCH[player][homeIndex][0], col: HOME_STRETCH[player][homeIndex][1] };
-                }
-            }
-
-            // Main path
-            if (adjustedPos >= 0 && adjustedPos < 52) {
-                return { row: PATH_CELLS[adjustedPos][0], col: PATH_CELLS[adjustedPos][1] };
-            }
-
-            return null;
-        }
-
-        function getBasePosition(player, tokenIndex) {
-            const basePositions = {
-                red: [[1,1], [1,2], [2,1], [2,2]],
-                green: [[1,12], [1,13], [2,12], [2,13]],
-                blue: [[12,1], [12,2], [13,1], [13,2]],
-                yellow: [[12,12], [12,13], [13,12], [13,13]]
-            };
-            return { row: basePositions[player][tokenIndex][0], col: basePositions[player][tokenIndex][1] };
-        }
-
-        // Create tokens
-        function createTokens() {
-            const board = document.getElementById('board');
-            
-            PLAYERS.forEach((color, playerIndex) => {
-                for (let i = 0; i < 4; i++) {
-                    const token = document.createElement('div');
-                    token.className = `token ${color}`;
-                    token.id = `token-${playerIndex}-${i}`;
-                    token.onclick = () => selectToken(playerIndex, i);
-                    board.appendChild(token);
-                }
-            });
-
-            updateTokenPositions();
-        }
-
-        function updateTokenPositions() {
-            PLAYERS.forEach((color, playerIndex) => {
-                for (let i = 0; i < 4; i++) {
-                    const token = document.getElementById(`token-${playerIndex}-${i}`);
-                    const position = gameState.tokens[color][i];
-                    
-                    if (position === 0) {
-                        // In base
-                        const basePos = getBasePosition(color, i);
-                        token.style.gridRow = basePos.row + 1;
-                        token.style.gridColumn = basePos.col + 1;
-                    } else if (position === -1) {
-                        // Finished - move to center
-                        const centerPos = {
-                            red: { row: 7, col: 7 },
-                            green: { row: 7, col: 8 },
-                            yellow: { row: 8, col: 8 },
-                            blue: { row: 8, col: 7 }
-                        };
-                        token.style.gridRow = centerPos[color].row + 1;
-                        token.style.gridColumn = centerPos[color].col + 1;
-                    } else {
-                        // On path
-                        const boardPos = getPositionOnBoard(color, position);
-                        if (boardPos) {
-                            token.style.gridRow = boardPos.row + 1;
-                            token.style.gridColumn = boardPos.col + 1;
-                        }
-                    }
-                }
-            });
-        }
-
-        // Dice rolling
-        function rollDice() {
-            if (!gameState.canRoll) return;
-
-            gameState.canRoll = false;
-            const dice = document.getElementById('dice');
-            const rollBtn = document.getElementById('rollBtn');
-            
-            dice.classList.add('rolling');
-            rollBtn.disabled = true;
-
-            let rollCount = 0;
-            const rollInterval = setInterval(() => {
-                const value = Math.floor(Math.random() * 6) + 1;
-                updateDiceDisplay(value);
-                rollCount++;
-                
-                if (rollCount > 10) {
-                    clearInterval(rollInterval);
-                    dice.classList.remove('rolling');
-                    
-                    const finalValue = Math.floor(Math.random() * 6) + 1;
-                    gameState.diceValue = finalValue;
-                    updateDiceDisplay(finalValue);
-                    
-                    setTimeout(() => handleRoll(finalValue), 300);
-                }
-            }, 50);
-        }
-
-        function updateDiceDisplay(value) {
-            const dots = document.querySelectorAll('.dot');
-            const pattern = {
-                1: [0,0,0,0,1,0,0,0,0],
-                2: [1,0,0,0,0,0,0,0,1],
-                3: [1,0,0,0,1,0,0,0,1],
-                4: [1,0,1,0,0,0,1,0,1],
-                5: [1,0,1,0,1,0,1,0,1],
-                6: [1,0,1,1,0,1,1,0,1]
-            };
-            
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('active', pattern[value][i] === 1);
-                dot.classList.toggle('inactive', pattern[value][i] === 0);
-            });
-        }
-
-        function handleRoll(value) {
-            const currentPlayer = PLAYERS[gameState.currentPlayer];
-            const playerTokens = gameState.tokens[currentPlayer];
-            
-            // Check if any token can move
-            let canMoveAny = false;
-            let movableTokens = [];
-            
-            playerTokens.forEach((pos, i) => {
-                if (canMoveToken(currentPlayer, pos, value)) {
-                    canMoveAny = true;
-                    movableTokens.push(i);
-                }
-            });
-
-            // Handle special case: rolling 6 gives extra turn
-            const hasSix = value === 6;
-
-            if (!canMoveAny) {
-                showMessage(`No valid moves for ${currentPlayer}!`);
-                if (!hasSix) {
-                    gameState.currentPlayer = (gameState.currentPlayer + 1) % 4;
-                }
-                updateTurnIndicator();
-                gameState.canRoll = true;
-                document.getElementById('rollBtn').disabled = false;
-                return;
-            }
-
-            if (movableTokens.length === 1) {
-                // Auto-move if only one option
-                moveToken(currentPlayer, movableTokens[0], value);
-            } else {
-                // Multiple options - let player choose
-                showMessage(`${currentPlayer} rolled ${value}. Select a token!`);
-                // Highlight movable tokens
-                movableTokens.forEach(i => {
-                    document.getElementById(`token-${gameState.currentPlayer}-${i}`).classList.add('selected');
-                });
-            }
-        }
-
-        function canMoveToken(player, position, roll) {
-            if (position === -1) return false; // Already finished
-            
-            if (position === 0) {
-                // In base - can move out with any roll
-                return true;
-            }
-
-            const newPos = position + roll;
-            // Check if can reach home (51 + home stretch)
-            if (newPos <= 56) {
-                return true;
-            }
-            
-            return false;
-        }
-
-        function selectToken(playerIndex, tokenIndex) {
-            if (playerIndex !== gameState.currentPlayer) return;
-            
-            const currentPlayer = PLAYERS[playerIndex];
-            const position = gameState.tokens[currentPlayer][tokenIndex];
-            
-            if (!canMoveToken(currentPlayer, position, gameState.diceValue)) {
-                showMessage("Can't move this token!");
-                return;
-            }
-
-            // Clear previous selection
-            document.querySelectorAll('.token.selected').forEach(t => t.classList.remove('selected'));
-            
-            // Select this token
-            document.getElementById(`token-${playerIndex}-${tokenIndex}`).classList.add('selected');
-            
-            moveToken(currentPlayer, tokenIndex, gameState.diceValue);
-        }
-
-        function moveToken(player, tokenIndex, roll) {
-            const currentPos = gameState.tokens[player][tokenIndex];
-            let newPos = currentPos;
-
-            if (currentPos === 0) {
-                // Move out of base
-                newPos = START_POSITIONS[player] + 1;
-            } else {
-                newPos = currentPos + roll;
-            }
-
-            // Check if another player's token should be captured
-            if (newPos <= 51) {
-                const posKey = newPos;
-                PLAYERS.forEach((otherPlayer, pi) => {
-                    if (otherPlayer !== player) {
-                        gameState.tokens[otherPlayer].forEach((oppPos, oti) => {
-                            if (oppPos === posKey && !isSafeCellAtPosition(posKey)) {
-                                // Capture!
-                                gameState.tokens[otherPlayer][oti] = 0;
-                                showMessage(`${player} captured ${otherPlayer}'s token!`);
+        // Check captures (only on main path)
+        if (tok.pos >= 0 && tok.pos < 52) {
+            const actualPos = (START_POS[color] + tok.pos) % 52;
+            if (!SAFE_POSITIONS.includes(actualPos)) {
+                PLAYERS.forEach(other => {
+                    if (other === color) return;
+                    state.tokens[other].forEach((ot, oi) => {
+                        if (ot.pos >= 0 && ot.pos < 52) {
+                            const otherActual = (START_POS[other] + ot.pos) % 52;
+                            if (otherActual === actualPos) {
+                                ot.pos = -1;
+                                setMessage(`${PLAYER_SYMBOLS[color]} captures ${PLAYER_SYMBOLS[other]} token! 💥`);
                             }
-                        });
-                    }
+                        }
+                    });
                 });
             }
-
-            // Check if reached home
-            if (newPos === 56) {
-                gameState.tokens[player][tokenIndex] = -1;
-                showMessage(`${player} token reached home!`);
-                
-                // Check if all tokens finished
-                if (gameState.tokens[player].every(p => p === -1)) {
-                    showWinner(player);
-                    return;
-                }
-            } else {
-                gameState.tokens[player][tokenIndex] = newPos;
-            }
-
-            updateTokenPositions();
-
-            // Clear selection
-            document.querySelectorAll('.token.selected').forEach(t => t.classList.remove('selected'));
-
-            // Extra turn on rolling 6
-            if (roll === 6) {
-                showMessage(`${player} rolled 6! Roll again!`);
-                gameState.canRoll = true;
-                document.getElementById('rollBtn').disabled = false;
-            } else {
-                gameState.currentPlayer = (gameState.currentPlayer + 1) % 4;
-                updateTurnIndicator();
-                gameState.canRoll = true;
-                document.getElementById('rollBtn').disabled = false;
-            }
         }
+    }
 
-        function isSafeCellAtPosition(pos) {
-            const safePositions = [0, 8, 13, 21, 26, 34, 39, 47];
-            return safePositions.includes(pos);
-        }
+    // Check win
+    if (state.tokens[color].every(t => t.pos === 58)) {
+        renderTokens();
+        updateScores();
+        showWinner(color);
+        return;
+    }
 
-        function showMessage(msg) {
-            document.getElementById('message').textContent = msg;
-        }
+    renderTokens();
+    updateScores();
 
-        function updateTurnIndicator() {
-            const player = PLAYERS[gameState.currentPlayer];
-            document.getElementById('turnIndicator').textContent = `${player.charAt(0).toUpperCase() + player.slice(1)}'s Turn`;
-            
-            PLAYERS.forEach((p, i) => {
-                const el = document.getElementById(`player${p.charAt(0).toUpperCase() + p.slice(1)}`);
-                el.classList.toggle('active', i === gameState.currentPlayer);
-            });
-        }
+    // Extra turn on 6
+    if (val === 6) {
+        setMessage(`${PLAYER_SYMBOLS[color]} Rolled 6! Roll again! 🎉`);
+        state.rolled = false;
+        document.getElementById('btnRoll').disabled = false;
+    } else {
+        setTimeout(() => nextTurn(), 800);
+    }
+}
 
-        function showWinner(player) {
-            const overlay = document.getElementById('winnerOverlay');
-            const box = document.getElementById('winnerBox');
-            const text = document.getElementById('winnerText');
-            
-            box.className = `winner-box ${player}`;
-            text.textContent = `🎉 ${player.toUpperCase()} Wins!`;
-            
-            overlay.classList.add('show');
-        }
+function onTokenClick(color, i) {
+    if (color !== PLAYERS[state.currentPlayer]) return;
+    if (!state.movableTokens.includes(i)) return;
+    moveToken(color, i, state.diceValue);
+}
 
-        function resetGame() {
-            document.getElementById('winnerOverlay').classList.remove('show');
-            
-            gameState = {
-                currentPlayer: 0,
-                diceValue: 0,
-                canRoll: true,
-                selectedToken: null,
-                tokens: {}
-            };
-            
-            initializeTokens();
-            updateTokenPositions();
-            updateTurnIndicator();
-            showMessage("Click Roll Dice to start!");
-            document.getElementById('rollBtn').disabled = false;
-            updateDiceDisplay(1);
-        }
+function nextTurn() {
+    state.currentPlayer = (state.currentPlayer + 1) % 4;
+    state.rolled = false;
+    state.movableTokens = [];
+    document.getElementById('btnRoll').disabled = false;
+    updateTurnDisplay();
+    renderTokens();
+}
 
-        // Initialize game
-        function init() {
-            createBoard();
-            initializeTokens();
-            createTokens();
-            updateTurnIndicator();
-            updateDiceDisplay(1);
-        }
+function updateTurnDisplay() {
+    const color = PLAYERS[state.currentPlayer];
+    const box = document.getElementById('turnBox');
+    box.className = `turn-box turn-${color}`;
+    box.textContent = `${PLAYER_SYMBOLS[color]} ${color.charAt(0).toUpperCase()+color.slice(1)}'s Turn`;
+}
 
-        init();
-    </script>
+function updateScores() {
+    PLAYERS.forEach(color => {
+        const done = state.tokens[color].filter(t => t.pos === 58).length;
+        document.getElementById(`score${color.charAt(0).toUpperCase()+color.slice(1)}`).textContent = `${color.charAt(0).toUpperCase()+color.slice(1)}: ${done}/4`;
+    });
+}
+
+function setMessage(msg) {
+    document.getElementById('message').textContent = msg;
+}
+
+function showWinner(color) {
+    document.getElementById('winnerText').textContent = `🎉 ${color.toUpperCase()} WINS! 🏆`;
+    document.getElementById('winnerCard').style.borderTop = `5px solid ${getComputedStyle(document.querySelector(`.token-${color}`)).borderColor}`;
+    document.getElementById('overlay').classList.add('show');
+}
+
+function resetGame() {
+    document.getElementById('overlay').classList.remove('show');
+    initState();
+    buildBoard();
+    renderTokens();
+    updateTurnDisplay();
+    updateScores();
+    showDice(1);
+    setMessage('Roll the dice to start!');
+    document.getElementById('btnRoll').disabled = false;
+}
+
+// ===== INIT =====
+initState();
+buildBoard();
+renderTokens();
+updateTurnDisplay();
+updateScores();
+showDice(1);
+</script>
 </body>
 </html>
